@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Set today's date as the maximum joining date
     const today = new Date();
+
     const localToday = new Date(
         today.getTime() - today.getTimezoneOffset() * 60000
     ).toISOString().split("T")[0];
@@ -16,6 +17,53 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Start at Home screen
     showFrame("homeFrame");
+
+
+    // EMPLOYEE NAME VALIDATION USING EVENT LISTENER
+    const empNameInput = document.getElementById("empName");
+
+    // Block numbers and special characters while typing
+    empNameInput.addEventListener("keydown", function (event) {
+
+        // Allow Backspace, Delete, Arrow keys, Tab, Ctrl and other control keys
+        if (
+            event.key.length > 1 ||
+            event.ctrlKey ||
+            event.metaKey
+        ) {
+            return;
+        }
+
+        // Allow English letters and a single space between names
+        if (!/^[a-zA-Z ]$/.test(event.key)) {
+            event.preventDefault();
+        }
+
+        // Prevent spaces at the beginning or consecutive spaces
+        if (event.key === " ") {
+            const position = this.selectionStart;
+
+            if (
+                position === 0 ||
+                this.value[position - 1] === " "
+            ) {
+                event.preventDefault();
+            }
+        }
+    });
+
+
+    // Remove invalid characters when pasted
+    empNameInput.addEventListener("input", function () {
+
+        let value = this.value.replace(/[^a-zA-Z ]/g, "");
+
+        // Remove leading spaces and replace multiple spaces with one
+        value = value.replace(/^\s+/, "").replace(/ {2,}/g, " ");
+
+        this.value = value;
+    });
+
 
     // Home card navigation
     document.querySelectorAll(".menu-card").forEach(card => {
@@ -36,17 +84,21 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
+
     // Add or update employee
     document.getElementById("employeeForm")
         .addEventListener("submit", saveEmployee);
+
 
     // Reset form
     document.getElementById("resetBtn")
         .addEventListener("click", resetForm);
 
+
     // Refresh Manage Employees
     document.getElementById("refreshEmployees")
         .addEventListener("click", loadEmployees);
+
 
     // Report buttons
     document.getElementById("searchByPrefix")
@@ -61,9 +113,11 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("showAllReportEmployees")
         .addEventListener("click", showAllReportEmployees);
 
+
     // Delete confirmation
     document.getElementById("confirmDeleteBtn")
         .addEventListener("click", confirmDelete);
+
 
     // Edit and Delete buttons in employee table
     document.getElementById("employeeTableBody")
@@ -85,6 +139,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 });
 
+
 // Show a particular screen
 function showFrame(frameId) {
 
@@ -95,6 +150,7 @@ function showFrame(frameId) {
     document.getElementById(frameId).classList.add("active-frame");
 }
 
+
 // Return to Home
 function goHome() {
 
@@ -102,6 +158,7 @@ function goHome() {
 
     showFrame("homeFrame");
 }
+
 
 // Display messages
 function showMessage(message, type = "success") {
@@ -120,6 +177,7 @@ function showMessage(message, type = "success") {
         messageDiv.innerHTML = "";
     }, 4000);
 }
+
 
 // Load next employee number preview
 async function loadNextEmpno() {
@@ -143,6 +201,7 @@ async function loadNextEmpno() {
     }
 }
 
+
 // Load all employees
 async function loadEmployees() {
 
@@ -165,6 +224,7 @@ async function loadEmployees() {
     }
 }
 
+
 // Format date as dd-mm-yyyy
 function formatDate(dateString) {
 
@@ -176,6 +236,7 @@ function formatDate(dateString) {
 
     return parts[2] + "-" + parts[1] + "-" + parts[0];
 }
+
 
 // Display Manage Employees table
 function displayEmployees(employees) {
@@ -224,6 +285,7 @@ function displayEmployees(employees) {
     });
 }
 
+
 // Display report results
 function displayReportEmployees(employees) {
 
@@ -260,6 +322,7 @@ function displayReportEmployees(employees) {
     });
 }
 
+
 // Escape text for safe HTML display
 function escapeHTML(value) {
 
@@ -277,25 +340,49 @@ function escapeHTML(value) {
     });
 }
 
-// Add or Update Employee
+
+// ADD OR UPDATE EMPLOYEE
 async function saveEmployee(event) {
 
     event.preventDefault();
 
+    // Get selected Gender radio button
+    const selectedGender = document.querySelector(
+        'input[name="gender"]:checked'
+    );
+
     const employee = {
 
         empName: document.getElementById("empName").value.trim(),
+
         doj: document.getElementById("doj").value,
-        gender: document.getElementById("gender").value,
+
+        gender: selectedGender ? selectedGender.value : "",
+
         bsalary: document.getElementById("bsalary").value
     };
 
+
+    // Validate all fields
     if (!employee.empName || !employee.doj ||
         !employee.gender || !employee.bsalary) {
 
         showMessage("Please fill all fields.", "warning");
         return;
     }
+
+
+    // Validate employee name: letters with single spaces between words
+    if (!/^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(employee.empName)) {
+
+        showMessage(
+            "Employee name must contain only English letters and single spaces between words.",
+            "warning"
+        );
+
+        return;
+    }
+
 
     const empId = document.getElementById("empno").value;
 
@@ -331,6 +418,7 @@ async function saveEmployee(event) {
         if (isUpdating) {
 
             showMessage("Employee updated successfully!");
+
         } else {
 
             showMessage("Employee added successfully!");
@@ -344,11 +432,15 @@ async function saveEmployee(event) {
 
         console.error(error);
 
-        showMessage("Unable to save employee. Check your data.", "danger");
+        showMessage(
+            "Unable to save employee. Check your data.",
+            "danger"
+        );
     }
 }
 
-// Edit Employee
+
+// EDIT EMPLOYEE
 async function editEmployee(id) {
 
     try {
@@ -364,10 +456,25 @@ async function editEmployee(id) {
         isUpdating = true;
 
         document.getElementById("empno").value = employee.empno;
-        document.getElementById("empName").value = employee.empName;
-        document.getElementById("doj").value = employee.doj;
-        document.getElementById("gender").value = employee.gender;
-        document.getElementById("bsalary").value = employee.bsalary;
+
+        document.getElementById("empName").value =
+            employee.empName;
+
+        document.getElementById("doj").value =
+            employee.doj;
+
+
+        // Select the correct Gender radio button
+        document.querySelectorAll('input[name="gender"]')
+            .forEach(radio => {
+
+                radio.checked = radio.value === employee.gender;
+
+            });
+
+
+        document.getElementById("bsalary").value =
+            employee.bsalary;
 
         document.getElementById("formTitle").textContent =
             "Update Employee";
@@ -384,7 +491,8 @@ async function editEmployee(id) {
     }
 }
 
-// Reset form
+
+// RESET FORM
 function resetForm() {
 
     document.getElementById("employeeForm").reset();
@@ -400,6 +508,7 @@ function resetForm() {
     loadNextEmpno();
 }
 
+
 // Open delete confirmation
 function deleteEmployee(id) {
 
@@ -412,7 +521,8 @@ function deleteEmployee(id) {
     modal.show();
 }
 
-// Delete employee
+
+// DELETE EMPLOYEE
 async function confirmDelete() {
 
     if (deleteEmployeeId === null) return;
@@ -447,7 +557,8 @@ async function confirmDelete() {
     }
 }
 
-// Name Prefix Report
+
+// NAME PREFIX REPORT
 async function searchByPrefix() {
 
     const letter = document.getElementById("prefixInput")
@@ -484,7 +595,8 @@ async function searchByPrefix() {
     }
 }
 
-// Experience Report
+
+// EXPERIENCE REPORT
 async function searchByExperience() {
 
     const years = document.getElementById("experienceInput")
@@ -521,7 +633,8 @@ async function searchByExperience() {
     }
 }
 
-// Salary Report
+
+// SALARY REPORT
 async function searchBySalary() {
 
     const salary = document.getElementById("salaryInput")
@@ -558,7 +671,8 @@ async function searchBySalary() {
     }
 }
 
-// Show all employees in Report Screen
+
+// SHOW ALL EMPLOYEES IN REPORT SCREEN
 async function showAllReportEmployees() {
 
     try {
