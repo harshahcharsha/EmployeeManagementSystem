@@ -1,4 +1,4 @@
-
+Deploy Link: employeemanagementsystem-production-35852a81.up.railway.app
 Output1:https://github.com/harshahcharsha/EmployeeManagementSystem/blob/master/E1.png
 <img width="1897" height="921" alt="E1" src="https://github.com/user-attachments/assets/54584d17-2648-47d4-b615-073be9653521" />
 
